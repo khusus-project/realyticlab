@@ -1,24 +1,43 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
+import "./App.css";
+import Footer from "./components/Footer/Footer";
+import NavigationBar from "./components/Header/NavigationBar";
+import axios from "axios";
+import MainRoutes from "./features/MainRoutes";
+import { useSelector } from "react-redux";
+import { Container } from "react-bootstrap";
 
 function App() {
+  const {initialized} = useSelector((state) => state.async);
+  const [templateData, setTemplateData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  async function getTemplateData() {
+    const wordpressTemplateAPI =
+      "https://realyticlab.local/wp-json/theme/v1/info";
+    setLoading(true);
+    try {
+      const response = await axios.get(wordpressTemplateAPI);
+      setTemplateData(response);
+      setLoading(false);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    getTemplateData();
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <NavigationBar title={templateData?.data?.site_title} loading={loading} />
+      <Container className="p-2">
+        <MainRoutes initialized={initialized} />
+      </Container>
+      <Footer />
+    </>
   );
 }
 
